@@ -7,13 +7,12 @@
 <div align="center">
 
 [![arXiv](https://img.shields.io/badge/arXiv-2606.20677-b31b1b.svg)](https://arxiv.org/abs/2606.20677)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Visit_Site-2ea44f?style=flat)](https://pathlab.cse.ust.hk)
 [![License](https://img.shields.io/badge/License-Academic%20non--commercial-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.12%2B-blue.svg)](https://www.python.org)
-[![Node](https://img.shields.io/badge/Node-22.22%2B%20%7C%2024.15%2B%20%7C%2026-339933.svg)](https://nodejs.org)
-
 </div>
 
-PathLab is an AI co-scientist for computational pathology. Investigators state a research
+**PathLab is an AI co-scientist for computational pathology.** Investigators state a research
 question in natural language; PathLab plans the analysis, checks it against the data and study
 design before anything runs, builds or reuses models and tools, executes the workflow and returns
 inspectable measurements, visualizations and evaluation results.
@@ -22,20 +21,35 @@ This repository contains the complete source code of the PathLab web platform de
 manuscript below. It is a browser/server (B/S) web application: a React client served by nginx
 and Python services that run on a Linux GPU server.
 
-## Research paper
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <h3>01 · Apply</h3>
+      <p><strong>Use existing models.</strong></p>
+      <p>Train, segment, detect and predict survival. Review the setup in chat, then run it on your data.</p>
+    </td>
+    <td width="33%" valign="top">
+      <h3>02 · Develop</h3>
+      <p><strong>Build your analysis.</strong></p>
+      <p>Adapt tools and write code with the agent. Run sandboxed experiments and save useful models and workflows.</p>
+    </td>
+    <td width="33%" valign="top">
+      <h3>03 · Discover</h3>
+      <p><strong>Explore new questions.</strong></p>
+      <p>Find papers and data, test hypotheses and compare results. Build reports with traceable evidence and citations.</p>
+    </td>
+  </tr>
+</table>
 
-**Paper:** [Democratizing and accelerating AI-driven pathology research through agentic
-intelligence](https://arxiv.org/abs/2606.20677) (arXiv:2606.20677). Jiabo Ma\*, Cheng Jin\*,
-Yihui Wang\*, *et al.*, Li Liang†, Hao Chen†. (\*equal contribution, †corresponding authors)
+See the [model registry](app/server/backend/ai/extractors/registry.py) and
+[architecture guide](docs/architecture.md) for the implementation behind these capabilities.
+Model weights are obtained separately from their publishers.
 
-The abstract below and the code map in this README follow the revised version of the manuscript,
-currently under review as *An AI co-scientist for democratizing and accelerating computational
-pathology through agentic intelligence*.
+<p align="center">
+  <img src="docs/workflow.svg" width="1280" alt="Research workflow: ask a question, check the study design, execute models and analysis, inspect results, and reuse the resulting assets. Investigator feedback guides refinement.">
+</p>
 
-A hosted instance is available at [pathlab.cse.ust.hk](https://pathlab.cse.ust.hk). Citation
-details are in [CITATION.cff](CITATION.cff) and [Citation](#citation).
-
-### Abstract
+## Abstract
 
 Computational pathology plays a pivotal role in precision medicine, yet research in this field
 remains concentrated in a few well-resourced interdisciplinary centers. Most pathologists hold the
@@ -51,17 +65,7 @@ AI researchers. PathLab also adapts existing models and tools to practical patho
 such as turning qualitative morphological observations into inspectable quantitative analyses. In
 a 35-participant multicenter study, all 23 pathologists and medical students using PathLab
 completed three modeling tasks (versus 10 of 12 coding participants). Both groups matched senior AI
-researchers in mean area under the receiver operating characteristic curve (0.872 for
-pathologists and 0.878 for medical students, versus 0.878 for senior AI researchers and 0.820 for
-junior AI students), and pathologists completed the tasks in 17.6% less time on average (7.01 h
-versus 8.51 h). Finally, we tested whether PathLab could generate and validate hypotheses on tumor
-regression grade in colorectal cancer across 902 patients from three centers. Starting from
-patch-level tissue compartment maps without prespecified spatial metrics or statistical tests,
-PathLab proposed ten topological hypotheses prior to outcome inspection and evaluated them
-unchanged in two independent external cohorts. The analysis reproduced known regression patterns
-and identified the fraction of cancer retained in the largest connected component as a spatial
-correlate of tumor regression grade across all three centers. Together, these findings show how
-computational research can move beyond specialized centers to studies led directly by domain
+researchers in mean area under the receiver operating characteristic curve (0.872 for pathologists and 0.878 for medical students, versus 0.878 for senior AI researchers and 0.820 for junior AI students), and pathologists completed the tasks in 17.6% less time on average (7.01 h versus 8.51 h). Finally, we tested whether PathLab could generate and validate hypotheses on tumor regression grade in colorectal cancer across 902 patients from three centers. Starting from patch-level tissue compartment maps without prespecified spatial metrics or statistical tests, PathLab proposed ten topological hypotheses prior to outcome inspection and evaluated them in two independent cohorts. The analysis reproduced known regression patterns and identified the fraction of cancer retained in the largest connected component as a spatial correlate of tumor regression grade across all three centers. Together, these findings show how computational research can move beyond specialized centers to studies led directly by domain
 experts with an AI co-scientist.
 
 ## About this repository
@@ -85,21 +89,12 @@ your own server.
 
 - **Model weights.** Foundation-model checkpoints are downloaded from their original publishers
   (most require accepting a license on Hugging Face and an access token).
-- **Datasets.** The 27 public benchmark datasets are available from their original sources
-  (Supplementary Table S3 of the manuscript). The clinical cohorts used in the user study and the
-  multicenter discovery study are not public; see *Data Availability* in the manuscript.
-- **Evaluation materials.** The adversarial prompt suite, prompt-stability suite and task
-  descriptions used in the evaluations are listed in the manuscript's Supplementary Materials.
-  This repository is the system that was evaluated; it does not contain the evaluation runs.
 - **LLM access.** PathLab calls a language model you configure (any OpenAI-compatible endpoint,
   including self-hosted vLLM). No API keys are shipped.
-- **Billing and hosted-service features** (payments, e-mail notifications, maintenance
-  announcements, per-user dataset grants). The hosted instance runs a separately maintained
-  service edition; the research functionality is the same.
 
 ## How the code maps to the paper
 
-| Paper (Methods, Fig. 7) | What it is | Where it lives |
+| Paper | What it is | Where it lives |
 | --- | --- | --- |
 | Research controller | LLM-based controller that interprets the objective and chooses the next action. Runs as an OpenCode agent for research sessions and as the chat assistant for interactive work. | [`app/server/backend/autoresearch/engine/`](app/server/backend/autoresearch/engine), [`app/server/gateway/routes/chat.py`](app/server/gateway/routes/chat.py), [`app/server/gateway/chat/`](app/server/gateway/chat) |
 | Auto-pilot / Co-pilot | Research sessions run autonomously with plans, follow-up instructions and pause/resume; in chat, the investigator reviews and edits each proposed configuration before submitting it. Both use the same controller and checks. | [`app/src/renderer/src/pages/AutoResearch*`](app/src/renderer/src/pages), [`app/src/renderer/src/pages/AIChatPage.tsx`](app/src/renderer/src/pages/AIChatPage.tsx) |
@@ -233,7 +228,7 @@ PathLab/
 
 ## Citation
 
-If you use PathLab, please cite:
+If you use PathLab, please cite our Arxiv Paper:
 
 ```bibtex
 @article{ma2026pathlab,
@@ -257,10 +252,3 @@ own licenses; model weights are subject to the terms of their publishers.
 
 PathLab is a research tool. It is not a medical device and must not be used for clinical
 diagnosis or treatment decisions.
-
-## Acknowledgements
-
-This work was supported by the Hong Kong Innovation and Technology Commission (PRP/086/24FX,
-GHP/006/22GD, ITC-SKLNSD26SC01) and the Research Grants Council of the Hong Kong SAR (R6003-22,
-JLFS/M-604/24). PathLab builds on many open-source projects, including OpenCode, OpenSlide,
-PyTorch, timm, segmentation_models.pytorch and the authors of the foundation models it integrates.
